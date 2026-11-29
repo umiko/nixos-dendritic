@@ -3,6 +3,7 @@
     imports = with config.flake.homeModules; [
       dolphin
       helium
+      vesktop
     ];
   };
 
