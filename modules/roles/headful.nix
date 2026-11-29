@@ -2,6 +2,7 @@
   flake.homeModules.headful = {
     imports = with config.flake.homeModules; [
       dolphin
+      helium
     ];
   };
 
