@@ -14,6 +14,7 @@
       headful
       development
       steam
+      mods-vrchat
     ];
   };
 
