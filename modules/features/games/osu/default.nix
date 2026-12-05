@@ -1,6 +1,7 @@
+{ config, ... }:
 {
   flake.nixosModules.osu =
-    { pkgs, config, ... }:
+    { pkgs, ... }:
     {
       imports = [
         config.flake.nixosModules.ctl490
