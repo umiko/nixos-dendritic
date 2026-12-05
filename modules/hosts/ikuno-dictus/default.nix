@@ -15,6 +15,12 @@
       development
       steam
       mods-vrchat
+      osu
+      t300rs
+      intel-i226
+      vr
+      koyomi-nfs
+      mullvad-homelab-fix
     ];
   };
 
