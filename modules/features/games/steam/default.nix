@@ -1,5 +1,9 @@
 {
   flake.nixosModules.steam = { pkgs, ... }: {
+
+    # for proper deduplication, give the module a key.
+    key = "steam";
+
     # potential vr performance improvement
     programs.gamemode.enable = true;
 
