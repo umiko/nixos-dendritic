@@ -26,5 +26,9 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    private = {
+      url = "git+ssh://git@github.com/umiko/nixos-private";
+      flake = false;
+    };
   };
 }
