@@ -1,9 +1,7 @@
-{
+{ config, ... }: {
   flake.nixosModules.vr =
     {
       pkgs,
-      inputs,
-      config,
       ...
     }:
 
