@@ -8,6 +8,7 @@
       ...
     }:
     {
+      key = "vesktop";
       programs.vesktop = {
         enable = true;
       };

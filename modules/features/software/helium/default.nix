@@ -8,6 +8,7 @@
   flake.homeModules.helium =
     { pkgs, ... }:
     {
+      key = "helium";
       home.packages = [
         # Its bubblewrap sandbox bind-mounts every top-level host directory,
         # including /mnt. With the NAS unreachable, that bind failed on the

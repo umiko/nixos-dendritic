@@ -1,5 +1,12 @@
 { config, ... }:
 {
+  flake.nixosModules.development = {
+    imports = with config.flake.nixosModules; [
+      fastfetch
+      vim
+    ];
+  };
+
   flake.homeModules.development = {
     imports = with config.flake.homeModules; [
       git
@@ -8,13 +15,6 @@
       fastfetch
       kitty
       vscodium
-    ];
-  };
-
-  flake.nixosModules.development = {
-    imports = with config.flake.nixosModules; [
-      fastfetch
-      vim
     ];
   };
 }

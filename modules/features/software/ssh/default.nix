@@ -2,6 +2,7 @@
   flake.homeModules.ssh =
     { config, lib, ... }:
     {
+      key = "ssh";
       # user ssh-agent so the key passphrase is asked once instead of on every
       # push. -t caps how long any identity stays in the agent.
       services.ssh-agent = {

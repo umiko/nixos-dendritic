@@ -1,5 +1,6 @@
 {
   flake.homeModules.vscodium = { pkgs, ... }: {
+    key = "vscodium";
     programs.vscodium = {
       enable = true;
       # Read-only, so VSCodium can't download unpatched Open VSX copies that

@@ -70,6 +70,7 @@
   flake.nixosModules.unity =
     { pkgs, ... }:
     {
+      key = "unity";
       # Never autosuspend USB devices — see the note above. Without this, Unity
       # freezes the entire machine within minutes. The mechanism is unknown; this is
       # an empirical workaround, not an understood fix.

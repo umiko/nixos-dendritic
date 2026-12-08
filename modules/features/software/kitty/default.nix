@@ -1,5 +1,6 @@
 {
   flake.homeModules.kitty = {
+    key = "kitty";
     programs.kitty = {
       enable = true;
       settings = {

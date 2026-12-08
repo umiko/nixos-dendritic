@@ -1,5 +1,6 @@
 {
   flake.homeModules.bash = {
+    key = "bash";
     programs.bash = {
       enable = true;
       historyControl = [

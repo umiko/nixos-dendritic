@@ -1,5 +1,6 @@
 {
   flake.nixosModules.fastfetch = { lib, ... }: {
+    key = "fastfetch";
     options.fastfetch.hostImage = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
@@ -28,6 +29,7 @@
         '';
     in
     {
+      key = "fastfetch";
       programs.fastfetch = {
         enable = true;
         settings.logo = lib.mkIf (hostImage != null) {

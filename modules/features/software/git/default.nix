@@ -1,5 +1,6 @@
 {
   flake.homeModules.git = {
+    key = "git";
     programs.git = {
       enable = true;
       lfs.enable = true;

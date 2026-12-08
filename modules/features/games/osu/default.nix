@@ -3,6 +3,7 @@
   flake.nixosModules.osu =
     { pkgs, ... }:
     {
+      key = "osu";
       imports = [
         config.flake.nixosModules.ctl490
       ];

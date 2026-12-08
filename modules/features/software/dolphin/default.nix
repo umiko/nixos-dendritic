@@ -7,6 +7,7 @@
   };
 
   flake.homeModules.dolphin = {
+    key = "dolphin";
     imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
 
     # plasma-manager writes these keys into the existing files on activation

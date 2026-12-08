@@ -63,6 +63,7 @@
       };
     in
     {
+      key = "mods-vrchat";
 
       imports = [
         config.flake.nixosModules.unity

@@ -1,5 +1,6 @@
 {
   flake.homeModules.mpv = { pkgs, ... }: {
+    key = "mpv";
     programs.mpv = {
       enable = true;
       package = (

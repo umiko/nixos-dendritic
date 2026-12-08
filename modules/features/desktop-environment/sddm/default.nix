@@ -1,5 +1,6 @@
 {
   flake.nixosModules.sddm = { lib, pkgs, ... }: {
+    key = "sddm";
     services.displayManager.sddm = {
       enable = true;
       wayland.enable = true;

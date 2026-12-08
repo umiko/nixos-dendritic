@@ -1,5 +1,6 @@
 {
   flake.nixosModules.kde = { pkgs, ... }: {
+    key = "kde";
     services.desktopManager.plasma6.enable = true;
 
     environment.systemPackages = with pkgs; [
