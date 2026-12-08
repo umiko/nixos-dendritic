@@ -15,10 +15,12 @@
       # module takes its package from pkgs.wivrn.
       # imports = [ inputs.nixpkgs-xr.nixosModules.nixpkgs-xr ];
 
-      imports = [ config.flake.nixosModules.steam ];
+      imports = [
+        config.flake.nixosModules.steam
 
-      # required for lighthouse-steamvr
-      hardware.bluetooth.enable = true;
+        # required for lighthouse-steamvr
+        config.flake.nixosModules.bluetooth
+      ];
 
       # Stream VR games to Wireless Headsets
       services.wivrn = {
@@ -42,9 +44,6 @@
 
         # Manages SteamVR Lighthouses
         lighthouse-steamvr
-
-        # Calibrate Lighthouses (in my experience not needed)
-        #envision
 
         # Merge Tracking Coordinate Systems
         motoc
