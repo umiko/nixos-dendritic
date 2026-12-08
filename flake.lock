@@ -78,11 +78,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796348988,
-        "narHash": "sha256-qLJOCsRd0mYbJwu6X7CghRCqHDwVrgj1ieZ5DLifKHc=",
+        "lastModified": 1796475760,
+        "narHash": "sha256-hAcX3ZKkE1aFvV/MrssKY6r+FrcFYZJdTe8cZSyb7Dc=",
         "owner": "AlvaroParker",
         "repo": "helium-nix",
-        "rev": "8e644c9e6acf1dc59fd1459c320881a9ebcbb126",
+        "rev": "7d4d2483b22cbe150514f392d90eff72b89fca8a",
         "type": "github"
       },
       "original": {
@@ -98,11 +98,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796442876,
-        "narHash": "sha256-VjVgiw06w0p7noFCoSdJb61D+RtM8mHN+z3WCBzjlGA=",
+        "lastModified": 1796710576,
+        "narHash": "sha256-CtXp+8J+20o1ujJIWB8DDrRlKYeEKhdS8BHajrOI93E=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "40c962e04f1b4b9cc9d3c2cbffd353671569e064",
+        "rev": "8eb1f6c4d3ab977a0d154dd4f057cdebefaacc1e",
         "type": "github"
       },
       "original": {
