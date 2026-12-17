@@ -13,7 +13,7 @@
       dedicatedServer.openFirewall = true; # Open ports in the firewall for Source Dedicated Server
       localNetworkGameTransfers.openFirewall = true; # Open ports in the firewall for Steam Local Network Game Transfers
       protontricks.enable = true;
-
+      extraCompatPackages = [ pkgs.proton-ge-bin ];
       # Steam's bubblewrap sandbox bind-mounts every top-level host directory,
       # submounts included, and by default aborts the launch if one of them
       # can't be remounted, e.g. an automounted network share whose server is
