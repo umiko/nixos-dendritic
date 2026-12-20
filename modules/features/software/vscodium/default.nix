@@ -23,6 +23,7 @@
           "git.confirmSync" = false;
           "diffEditor.ignoreTrimWhitespace" = false;
           "claudeCode.hideOnboarding" = true;
+          "claudeCode.useTerminal" = true;
           "nix.formatterPath" = "${pkgs.nixfmt}/bin/nixfmt";
           "[nix]"."editor.formatOnSave" = true;
           "explorer.confirmDragAndDrop" = false;
