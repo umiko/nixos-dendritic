@@ -4,6 +4,7 @@
     imports = with config.flake.nixosModules; [
       fastfetch
       openssh
+      tailscale
       powertop
       default-packages
     ];

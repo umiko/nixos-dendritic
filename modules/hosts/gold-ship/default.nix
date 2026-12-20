@@ -10,6 +10,7 @@
       steam
       mullvad
       mullvad-homelab-fix
+      tailscale
       koyomi-nfs
       vr
       intel-i226

@@ -10,6 +10,7 @@
       steam
       mullvad
       koyomi-nfs
+      tailscale
     ];
   };
   flake.nixosModules.host-module-tokai-teio = {
