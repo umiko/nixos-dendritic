@@ -38,6 +38,11 @@
 
     fastfetch.hostImage = resources/ikuno-dictus.png;
 
+    # Test VM: keeps its throwaway password below instead of the sops one
+    # from user-umiko, so it needs no host key in secrets/users.yaml.
+    sops.secrets = lib.mkForce { };
+    users.users.umiko.hashedPasswordFile = null;
+
     # A real machine needs these. The VM replaces them with its own
     # virtual disk, but `nix flake check` still wants them to exist.
     fileSystems."/" = {

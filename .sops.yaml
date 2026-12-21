@@ -6,6 +6,9 @@ keys:
   # Host keys, as ssh-to-age of /etc/ssh/ssh_host_ed25519_key.pub: sops-nix
   # converts the host's private key the same way when it decrypts.
   - &oguri-cap age1m2mewxnjdws6n4lvk5458fq4m5x8pr5p4s5dwvqrmruav4ft6d5sxweqzw
+  - &gold-ship age12xcmquvcht4pnslz6gmjfprp34gmdx5vy6v3da2kgslwkr0kcq3qu2s9re
+  - &symboli-rudolf age1vda0hzf3ly7rds89mplwnx7r72htpfctexwthg98ywz0x799mqrqwpe2qm
+  - &haru-urara age1ce2nxswmslynzwcdplucr7qvxfxmh49w57yxy4zp9su8vxhncvfq6r2t3h
 
 creation_rules:
   - path_regex: secrets/oguri-cap\.yaml$
@@ -13,3 +16,14 @@ creation_rules:
       - age:
           - *umiko
           - *oguri-cap
+  # Secrets every host with user-umiko reads (ikuno-dictus opts out). A host missing
+  # here can't decrypt it, and with mutableUsers = false umiko then has no
+  # password on it (no sudo). After adding a host: sops updatekeys secrets/users.yaml
+  - path_regex: secrets/users\.yaml$
+    key_groups:
+      - age:
+          - *umiko
+          - *oguri-cap
+          - *gold-ship
+          - *symboli-rudolf
+          - *haru-urara
