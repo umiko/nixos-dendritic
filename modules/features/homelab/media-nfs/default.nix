@@ -1,14 +1,19 @@
-# The media share on koyomi, mounted on demand.
+# The media share on oguri-cap, mounted on demand at /mnt/media.
 #
 # x-systemd.automount + noauto keep the share out of the boot path: the mount
-# unit is only started when something first touches /mnt/koyomi, and nofail
+# unit is only started when something first touches /mnt/media, and nofail
 # means a failure there never blocks boot either.
 #
-{ config, ... }: {
-  flake.nixosModules.koyomi-nfs = {
+{ config, ... }:
+{
+  flake.nixosModules.media-nfs = {
+    key = "media-nfs";
+    # The share only grants access through this group.
+    imports = [ config.flake.nixosModules.nfs-access ];
     boot.supportedFilesystems = [ "nfs" ];
-    fileSystems."/mnt/koyomi" = {
-      device = "${config.private.networking.homelab.koyomi}:/mnt/pool/media";
+    fileSystems."/mnt/media" = {
+      # oguri-cap.arpa is the router's DNS name for oguri-cap's DHCP lease.
+      device = "oguri-cap.arpa:/pool/media";
       fsType = "nfs";
       options = [
         "x-systemd.automount"

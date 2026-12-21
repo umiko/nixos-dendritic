@@ -19,7 +19,7 @@
       t300rs
       intel-i226
       vr
-      koyomi-nfs
+      media-nfs
       mullvad-homelab-fix
     ];
   };

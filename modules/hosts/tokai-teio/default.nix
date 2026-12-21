@@ -9,7 +9,7 @@
       development
       steam
       mullvad
-      koyomi-nfs
+      media-nfs
       tailscale
     ];
   };
