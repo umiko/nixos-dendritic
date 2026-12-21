@@ -20,6 +20,20 @@ in
     { config, lib, ... }:
     {
       imports = [ flakeConfig.flake.nixosModules.sops ];
+
+      # Profile picture, wherever AccountsService runs (Plasma brings it).
+      #   icons/umiko   what SDDM shows, and what Plasma's user settings point
+      #                 `Icon=` at; replaced on every boot and activation.
+      #   users/umiko   AccountsService's own state file (it also stores the
+      #                 session there), so only created when missing; a picture
+      #                 picked in the settings later wins until it's reset.
+      #   ~/.face       AccountsService's fallback when `Icon=` is not set.
+      systemd.tmpfiles.rules = lib.mkIf config.services.accounts-daemon.enable [
+        "C+ /var/lib/AccountsService/icons/umiko 0644 root root - ${./resources/umiko.png}"
+        "f /var/lib/AccountsService/users/umiko 0600 root root - [User]\\nIcon=/var/lib/AccountsService/icons/umiko"
+        "L+ /home/umiko/.face - - - - ${./resources/umiko.png}"
+      ];
+
       users.mutableUsers = false;
       sops.secrets.umiko-password = {
         sopsFile = ../../secrets/users.yaml;
