@@ -1,0 +1,15 @@
+keys:
+  # umiko's SSH public key, used as an age recipient as-is. sops then decrypts
+  # with ~/.ssh/id_ed25519 directly (asking for its passphrase). Don't convert
+  # it with ssh-to-age: sops can't open an age1 recipient with the SSH key.
+  - &umiko ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOkS/4D8+gZWjG2VsCh4Jl0g53uFW9nsweiB40hh57rT
+  # Host keys, as ssh-to-age of /etc/ssh/ssh_host_ed25519_key.pub: sops-nix
+  # converts the host's private key the same way when it decrypts.
+  - &oguri-cap age1m2mewxnjdws6n4lvk5458fq4m5x8pr5p4s5dwvqrmruav4ft6d5sxweqzw
+
+creation_rules:
+  - path_regex: secrets/oguri-cap\.yaml$
+    key_groups:
+      - age:
+          - *umiko
+          - *oguri-cap

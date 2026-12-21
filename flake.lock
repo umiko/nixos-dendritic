@@ -1,5 +1,25 @@
 {
   "nodes": {
+    "disko": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797831594,
+        "narHash": "sha256-g3pRPnE1Tp53eoaaEpDQSryDX2CSKh25rW2f+Hz+l78=",
+        "owner": "nix-community",
+        "repo": "disko",
+        "rev": "3e14a26897708a94c42a5ffdf1a5b5b20a46138f",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "disko",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -98,11 +118,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797414674,
-        "narHash": "sha256-thQ5ByiHf5zinfMJowaRq2KdJ9BIi/bqYUQ6l2/ZwkY=",
+        "lastModified": 1797815796,
+        "narHash": "sha256-DVhh6FBWhNCP/NzgtHKktI8FXm163JDjpX1DCwShFcg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "e101d9a9c6366e12006d2e540d8491b6396fe568",
+        "rev": "1292bd7ad19090ec8257dbbc5ad5eda19e065f0a",
         "type": "github"
       },
       "original": {
@@ -168,11 +188,11 @@
     "private": {
       "flake": false,
       "locked": {
-        "lastModified": 1796472659,
-        "narHash": "sha256-oMG5cR8hUdaY+uWwKfSyh5cZlUs9XBGbXaqyMoH0dXg=",
+        "lastModified": 1797879916,
+        "narHash": "sha256-JK7DBbX3AXLK6baoY/EcGiT8ZcQ5zy/MsrSxtGIxiD8=",
         "ref": "refs/heads/main",
-        "rev": "cc5bdd00ad33e8231bc10477a28dcd3f62f245b6",
-        "revCount": 2,
+        "rev": "5f1b296b266ab9ae3d06f28f36f6bb86273669a4",
+        "revCount": 3,
         "type": "git",
         "url": "ssh://git@github.com/umiko/nixos-private"
       },
@@ -183,6 +203,7 @@
     },
     "root": {
       "inputs": {
+        "disko": "disko",
         "flake-file": "flake-file",
         "flake-parts": "flake-parts",
         "helium": "helium",
@@ -190,7 +211,28 @@
         "import-tree": "import-tree",
         "nixpkgs": "nixpkgs",
         "plasma-manager": "plasma-manager",
-        "private": "private"
+        "private": "private",
+        "sops-nix": "sops-nix"
+      }
+    },
+    "sops-nix": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796704025,
+        "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mic92",
+        "repo": "sops-nix",
+        "type": "github"
       }
     },
     "systems": {
