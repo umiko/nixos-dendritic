@@ -9,6 +9,7 @@ keys:
   - &gold-ship age12xcmquvcht4pnslz6gmjfprp34gmdx5vy6v3da2kgslwkr0kcq3qu2s9re
   - &symboli-rudolf age1vda0hzf3ly7rds89mplwnx7r72htpfctexwthg98ywz0x799mqrqwpe2qm
   - &haru-urara age1ce2nxswmslynzwcdplucr7qvxfxmh49w57yxy4zp9su8vxhncvfq6r2t3h
+  - &tokai-teio age13qztv8c8chchss849839s2pess0ewact0ukwhte6d2t5244cnemsmf40tm
 
 creation_rules:
   - path_regex: secrets/oguri-cap\.yaml$
@@ -27,3 +28,4 @@ creation_rules:
           - *gold-ship
           - *symboli-rudolf
           - *haru-urara
+          - *tokai-teio
