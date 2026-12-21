@@ -1,12 +1,20 @@
 {
-  flake.nixosModules.fastfetch = { lib, ... }: {
-    key = "fastfetch";
-    options.fastfetch.hostImage = lib.mkOption {
-      type = lib.types.nullOr lib.types.path;
-      default = null;
+  flake.nixosModules.fastfetch =
+    { config, lib, ... }:
+    {
+      key = "fastfetch";
+      options.fastfetch.hostImage = lib.mkOption {
+        type = lib.types.nullOr lib.types.path;
+        # Each host's image lives at modules/hosts/<hostName>/resources/<hostName>.png;
+        # a host without one gets no logo.
+        default =
+          let
+            image = ../../../hosts + "/${config.networking.hostName}/resources/${config.networking.hostName}.png";
+          in
+          if builtins.pathExists image then image else null;
+        defaultText = lib.literalMD "`modules/hosts/<hostName>/resources/<hostName>.png` if it exists, else `null`";
+      };
     };
-
-  };
 
   flake.homeModules.fastfetch =
     {

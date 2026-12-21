@@ -55,7 +55,5 @@
         hdr-compute-peak = "yes";
       };
     };
-
-    fastfetch.hostImage = ./resources/gold-ship.png;
   };
 }

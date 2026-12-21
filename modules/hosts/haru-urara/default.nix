@@ -17,7 +17,5 @@
     system.stateVersion = "26.11";
 
     home-manager.users.umiko.imports = [ config.flake.homeModules.headless ];
-
-    fastfetch.hostImage = ./resources/haru-urara.png;
   };
 }

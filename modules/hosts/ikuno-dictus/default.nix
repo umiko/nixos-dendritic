@@ -36,8 +36,6 @@
       development
     ];
 
-    fastfetch.hostImage = resources/ikuno-dictus.png;
-
     # Test VM: keeps its throwaway password below instead of the sops one
     # from user-umiko, so it needs no host key in secrets/users.yaml.
     sops.secrets = lib.mkForce { };

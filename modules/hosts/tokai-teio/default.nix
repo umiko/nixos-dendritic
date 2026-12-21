@@ -30,7 +30,5 @@
       headful
       development
     ];
-
-    fastfetch.hostImage = ./resources/tokai-teio.png;
   };
 }
