@@ -18,6 +18,14 @@
         settings."*" = {
           # hand the key to the agent on first use, expiring with the agent's -t
           AddKeysToAgent = "yes";
+
+          # `ssh <host>` with a bare hostname tries <host>.arpa first: the
+          # router's DNS name for DHCP clients, so at home it goes straight over
+          # the LAN. Where that does not resolve (away from home), ssh falls back
+          # to the system resolver for the bare name, which is Tailscale's
+          # MagicDNS while Tailscale is up.
+          CanonicalizeHostname = "yes";
+          CanonicalDomains = "arpa";
         };
       };
 
