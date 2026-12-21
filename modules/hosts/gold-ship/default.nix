@@ -17,8 +17,11 @@
       mods-vrchat
     ];
   };
-  flake.nixosModules.host-module-gold-ship = { pkgs, ... }: {
+  flake.nixosModules.host-module-gold-ship = { lib, pkgs, ... }: {
     imports = [ ./_hardware-configuration.nix ];
+
+    # Only gold-ship's own key, none from umiko's other machines.
+    users.users.umiko.openssh.authorizedKeys.keys = lib.mkForce [ config.private.sshKeys.umiko.gold-ship ];
 
     # AMD GPU compute (ROCm/HIP). Host-scoped rather than shared: it pulls the
     # whole ROCm toolchain into anything that can use it (ffmpeg-full and so mpv),

@@ -29,7 +29,9 @@ in
         isNormalUser = true;
         extraGroups = [ "wheel" ];
         uid = 3000;
-        openssh.authorizedKeys.keys = flakeConfig.private.sshKeys.umiko;
+        # All of umiko's keys (one per machine, by name, in nixos-private).
+        # A host can narrow this down; gold-ship does.
+        openssh.authorizedKeys.keys = lib.attrValues flakeConfig.private.sshKeys.umiko;
         # mkDefault so a host can opt out (ikuno-dictus) without this being
         # evaluated against a secret it removed.
         hashedPasswordFile = lib.mkDefault config.sops.secrets.umiko-password.path;
