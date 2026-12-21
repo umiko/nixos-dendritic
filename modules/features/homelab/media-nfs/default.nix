@@ -9,7 +9,7 @@
   flake.nixosModules.media-nfs = {
     key = "media-nfs";
     # The share only grants access through this group.
-    imports = [ config.flake.nixosModules.nfs-access ];
+    imports = [ config.flake.nixosModules.group-nfs-access ];
     boot.supportedFilesystems = [ "nfs" ];
     fileSystems."/mnt/media" = {
       # oguri-cap.arpa is the router's DNS name for oguri-cap's DHCP lease.
