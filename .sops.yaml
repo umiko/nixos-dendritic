@@ -1,8 +1,10 @@
 keys:
-  # umiko's SSH public key, used as an age recipient as-is. sops then decrypts
-  # with ~/.ssh/id_ed25519 directly (asking for its passphrase). Don't convert
-  # it with ssh-to-age: sops can't open an age1 recipient with the SSH key.
-  - &umiko ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOkS/4D8+gZWjG2VsCh4Jl0g53uFW9nsweiB40hh57rT
+  # umiko's SSH public keys (one per machine, as in nixos-private), used as
+  # age recipients as-is. sops then decrypts with ~/.ssh/id_ed25519 directly
+  # (asking for its passphrase). Don't convert them with ssh-to-age: sops
+  # can't open an age1 recipient with the SSH key.
+  - &umiko-gold-ship ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOkS/4D8+gZWjG2VsCh4Jl0g53uFW9nsweiB40hh57rT
+  - &umiko-tokai-teio ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMUeJ4NQN6Z2mwPoVkFJbZCnydPIb/Ee633HxtKuwAt0
   # Host keys, as ssh-to-age of /etc/ssh/ssh_host_ed25519_key.pub: sops-nix
   # converts the host's private key the same way when it decrypts.
   - &oguri-cap age1m2mewxnjdws6n4lvk5458fq4m5x8pr5p4s5dwvqrmruav4ft6d5sxweqzw
@@ -15,7 +17,8 @@ creation_rules:
   - path_regex: secrets/oguri-cap\.yaml$
     key_groups:
       - age:
-          - *umiko
+          - *umiko-gold-ship
+          - *umiko-tokai-teio
           - *oguri-cap
   # Secrets every host with user-umiko reads (ikuno-dictus opts out). A host missing
   # here can't decrypt it, and with mutableUsers = false umiko then has no
@@ -23,7 +26,8 @@ creation_rules:
   - path_regex: secrets/users\.yaml$
     key_groups:
       - age:
-          - *umiko
+          - *umiko-gold-ship
+          - *umiko-tokai-teio
           - *oguri-cap
           - *gold-ship
           - *symboli-rudolf
