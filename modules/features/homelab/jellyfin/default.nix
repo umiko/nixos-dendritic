@@ -56,12 +56,15 @@ in
       };
       users.groups.jellyfin.gid = 13001;
 
-      # Userspace drivers for QSV/VA-API on Intel Arc.
+      # Userspace drivers for QSV/VA-API on Intel Arc, plus OpenCL: Jellyfin
+      # always sets up an OpenCL device for HDR tone mapping, and without one
+      # every such transcode dies with FFmpeg exit code 237 (-ENODEV).
       hardware.graphics = {
         enable = true;
         extraPackages = with pkgs; [
           intel-media-driver
           vpl-gpu-rt
+          intel-compute-runtime
         ];
       };
 
