@@ -146,6 +146,22 @@
         "type": "github"
       }
     },
+    "jellium": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797832268,
+        "narHash": "sha256-QUkKYawuC6AVYF+C95xxt4M8ar6hsBlGH/0VUeXQJto=",
+        "owner": "andrewrabert",
+        "repo": "jellium-desktop",
+        "rev": "5da08ba410e42653fd9cfc4e1c0cdb6c300e6165",
+        "type": "github"
+      },
+      "original": {
+        "owner": "andrewrabert",
+        "repo": "jellium-desktop",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1797460341,
@@ -209,6 +225,7 @@
         "helium": "helium",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "jellium": "jellium",
         "nixpkgs": "nixpkgs",
         "plasma-manager": "plasma-manager",
         "private": "private",

@@ -14,6 +14,7 @@
       helium
       vesktop
       mpv
+      jellium
       claude-code
       spotify
       libreoffice
