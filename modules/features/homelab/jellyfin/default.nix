@@ -112,6 +112,18 @@ in
           # unaffected: their default ACL replaces the umask there, so new
           # subtitles stay readable for nfs-access.
           UMask = lib.mkForce "0077";
+
+          # Nothing outside the store may be executed (or mapped executable),
+          # so a file dropped into the state dir, the media or /tmp can't be
+          # run. Jellyfin and ffmpeg live in the store; plugins are .NET
+          # assemblies loaded from the state dir, not executed.
+          NoExecPaths = [ "/" ];
+          ExecPaths = [ "/nix/store" ];
+
+          # Added to the module's allow list (@system-service minus
+          # @privileged): no changing priorities, CPU affinity or resource
+          # limits.
+          SystemCallFilter = [ "~@resources" ];
         };
       };
     };
