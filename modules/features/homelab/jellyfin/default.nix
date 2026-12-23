@@ -1,8 +1,8 @@
 # Jellyfin media server, serving the libraries under /pool/media.
 #
-# Web UI on http://<host>:8096. openFirewall also opens 8920 (HTTPS) and the
-# UDP discovery ports (1900, 7359) so TVs and apps on the LAN find it; over
-# Tailscale everything is reachable anyway (tailscale0 is trusted).
+# Web UI on http://<host>:8096, open on the LAN as well as over Tailscale
+# (tailscale0 is trusted anyway). Plain HTTP: on the LAN, passwords and tokens
+# travel unencrypted.
 #
 # State is the one carried over from the old Docker container on Proxmox
 # (osaka, /mnt/stacks/osaka/jellyfin, copied on 2026-12-22). That container
@@ -20,7 +20,7 @@ let
 in
 {
   flake.nixosModules.jellyfin =
-    { pkgs, ... }:
+    { lib, pkgs, ... }:
     {
       key = "jellyfin";
       # The media files are only accessible through this group (ACL on
@@ -29,7 +29,10 @@ in
 
       services.jellyfin = {
         enable = true;
-        openFirewall = true;
+        # openFirewall would also open 8920 (HTTPS, off) and 1900/udp (DLNA,
+        # gone from Jellyfin since 10.9); nothing listens there. Opened below
+        # instead: the web UI/API and client discovery only.
+        openFirewall = false;
         # Same layout the container used: --datadir /config, --cachedir
         # /cache; configDir and logDir default to <dataDir>/config and /log.
         dataDir = "${stateRoot}/config";
@@ -56,6 +59,12 @@ in
       };
       users.groups.jellyfin.gid = 13001;
 
+      networking.firewall = {
+        allowedTCPPorts = [ 8096 ];
+        # Lets apps and TVs on the LAN find the server.
+        allowedUDPPorts = [ 7359 ];
+      };
+
       # Userspace drivers for QSV/VA-API on Intel Arc, plus OpenCL: Jellyfin
       # always sets up an OpenCL device for HDR tone mapping, and without one
       # every such transcode dies with FFmpeg exit code 237 (-ENODEV).
@@ -73,11 +82,37 @@ in
         # against empty mountpoints before the datasets are mounted.
         after = [ "zfs-mount.service" ];
         requires = [ "zfs-mount.service" ];
-        serviceConfig.BindPaths = [
-          "${stateRoot}/config:/config"
-          "${stateRoot}/cache:/cache"
-          "/pool/media:/data"
-        ];
+        serviceConfig = {
+          BindPaths = [
+            "${stateRoot}/config:/config"
+            "${stateRoot}/cache:/cache"
+            "/pool/media:/data"
+            # The only device it needs (QSV/VA-API/OpenCL), and the only one
+            # PrivateDevices below leaves it.
+            "/dev/dri/renderD128"
+          ];
+
+          # Tighter than the nixpkgs module (see docs/plans.md); check with
+          # `systemd-analyze security jellyfin`.
+          #
+          # Read-only everywhere except its state and the media. The media
+          # stays writable: the libraries save downloaded subtitles next to the
+          # video files (SaveSubtitlesWithMedia).
+          ProtectSystem = lib.mkForce "strict";
+          ReadWritePaths = [
+            stateRoot
+            "/pool/media"
+          ];
+          ProtectHome = true;
+          # Hides /dev except pseudo devices; the render node is bound in
+          # above, and the module's DeviceAllow still limits what it may open.
+          PrivateDevices = lib.mkForce true;
+          # The database holds password hashes and every device's access
+          # token; nobody else on the host needs to read it. Media folders are
+          # unaffected: their default ACL replaces the umask there, so new
+          # subtitles stay readable for nfs-access.
+          UMask = lib.mkForce "0077";
+        };
       };
     };
 }
