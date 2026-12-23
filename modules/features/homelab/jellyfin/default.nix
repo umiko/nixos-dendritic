@@ -120,10 +120,11 @@ in
           NoExecPaths = [ "/" ];
           ExecPaths = [ "/nix/store" ];
 
-          # Added to the module's allow list (@system-service minus
-          # @privileged): no changing priorities, CPU affinity or resource
-          # limits.
-          SystemCallFilter = [ "~@resources" ];
+          # Not added: SystemCallFilter = [ "~@resources" ]. .NET needs
+          # sched_setaffinity from that group to start at all ("Failed to
+          # create CoreCLR, HRESULT: 0x8007054F"), and others in it (e.g.
+          # setpriority) would only fail later, mid-transcode. Not worth the
+          # 0.2 it scores.
         };
       };
     };
