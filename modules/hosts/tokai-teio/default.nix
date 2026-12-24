@@ -9,7 +9,7 @@
       development
       steam
       mullvad
-      media-nfs
+      media-nfs-remote
       tailscale
     ];
   };

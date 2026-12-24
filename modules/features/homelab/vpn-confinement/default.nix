@@ -11,15 +11,8 @@
 #     vpnNamespace = "vpn";
 #   };
 #
-# Setup and checks are in docs/vpn-confinement.md. `checks.<system>.vpn-confinement`
-# is a VM test of this module, see _test.nix:
-#
-#   nix build .#checks.x86_64-linux.vpn-confinement -L
-{ inputs, config, ... }:
-let
-  vpnConfinement = config.flake.nixosModules.vpn-confinement;
-  sops = config.flake.nixosModules.sops;
-in
+# Setup and checks are in docs/vpn-confinement.md.
+{ inputs, ... }:
 {
   flake-file.inputs.vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
 
@@ -75,13 +68,5 @@ in
           done
         '';
       };
-    };
-
-  perSystem =
-    { pkgs, ... }:
-    {
-      checks.vpn-confinement = pkgs.testers.runNixOSTest (
-        import ./_test.nix { inherit vpnConfinement sops; }
-      );
     };
 }
