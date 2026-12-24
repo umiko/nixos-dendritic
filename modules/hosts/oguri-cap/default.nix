@@ -12,6 +12,7 @@
       rtl8125
       group-nfs-access
       jellyfin
+      vpn-confinement
     ];
   };
 
@@ -29,6 +30,9 @@
     home-manager.users.umiko.imports = [ config.flake.homeModules.headless ];
 
     sops.defaultSopsFile = ../../../secrets/oguri-cap.yaml;
+    # Mullvad WireGuard config for the vpn-confinement namespace, named after
+    # the device name Mullvad gave its key
+    sops.secrets.vpn-wireguard.key = "mullvad-config-merry-bat";
 
     # APST off for every NVMe drive. A WD SN850X dropped off the bus and took
     # the kernel down with it on 2026-11-01 (then still under Proxmox); with
