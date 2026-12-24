@@ -92,7 +92,7 @@ in
             "/dev/dri/renderD128"
           ];
 
-          # Tighter than the nixpkgs module (see docs/plans.md); check with
+          # Tighter than the nixpkgs module; check with
           # `systemd-analyze security jellyfin`.
           #
           # Read-only everywhere except its state and the media. The media

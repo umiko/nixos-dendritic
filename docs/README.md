@@ -9,4 +9,5 @@ Steam launch options, in-app settings, or steps to repeat after a rebuild.
 - [VRChat video players](vrchat-video-players.md): YouTube links fail because VRChat's bundled yt-dlp is out of date, so replace it with the latest release
 - [Proton prefix mixing](proton-prefix-mixing.md): crashes after switching Proton versions, so rebuild the prefix and keep the game's settings
 - [Tailscale](tailscale.md): signing a machine into the tailnet, key expiry, using it alongside Mullvad
+- [VPN confinement](vpn-confinement.md): Mullvad WireGuard config in sops, checking the exit IP with ipinfo.io, confining a service
 - [oguri-cap](oguri-cap.md): deploying to it, the hand-set ZFS permissions on the NFS share, and reinstalling its system disk
