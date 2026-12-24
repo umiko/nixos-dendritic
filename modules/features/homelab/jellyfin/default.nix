@@ -117,7 +117,14 @@ in
           # so a file dropped into the state dir, the media or /tmp can't be
           # run. Jellyfin and ffmpeg live in the store; plugins are .NET
           # assemblies loaded from the state dir, not executed.
-          NoExecPaths = [ "/" ];
+          # The bind mounts above don't inherit noexec from "/", so they are
+          # listed too.
+          NoExecPaths = [
+            "/"
+            "/config"
+            "/cache"
+            "/data"
+          ];
           ExecPaths = [ "/nix/store" ];
 
           # Not added: SystemCallFilter = [ "~@resources" ]. .NET needs
