@@ -204,11 +204,11 @@
     "private": {
       "flake": false,
       "locked": {
-        "lastModified": 1797889062,
-        "narHash": "sha256-6rF2jKy7gmCbj3ngyjaoF1yqN9YYS81YLkYBw2eKjLs=",
+        "lastModified": 1798155002,
+        "narHash": "sha256-PWhRAXN24P/u0kFQsMSDzJpVN0hYDcN7Pc+y6A/3TVo=",
         "ref": "refs/heads/main",
-        "rev": "ffce647e821736c99c87844049469a70a9f0e48c",
-        "revCount": 5,
+        "rev": "96a92af66b2401f7411f25b38d0213cc4fb53391",
+        "revCount": 6,
         "type": "git",
         "url": "ssh://git@github.com/umiko/nixos-private"
       },
