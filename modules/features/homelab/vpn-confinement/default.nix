@@ -1,8 +1,8 @@
 # VPN-Confinement: runs chosen systemd services in a network namespace whose
-# only way out is a WireGuard tunnel to Mullvad. If the tunnel goes down, the
+# only way out is a WireGuard tunnel to a VPN service. If the tunnel goes down, the
 # services lose their connection instead of falling back to the host's own
 # connection. The rest of the host stays off the VPN, so LAN discovery, NFS and
-# Tailscale keep working, unlike with the Mullvad app's system-wide tunnel.
+# Tailscale keep working.
 #
 # The namespace is called `vpn`. To confine a service:
 #
@@ -24,7 +24,12 @@ in
   flake-file.inputs.vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";
 
   flake.nixosModules.vpn-confinement =
-    { config, lib, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       key = "vpn-confinement";
       imports = [ inputs.vpn-confinement.nixosModules.default ];
