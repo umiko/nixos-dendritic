@@ -13,6 +13,7 @@
       group-nfs-access
       jellyfin
       vpn-confinement
+      private-services
     ];
   };
 
