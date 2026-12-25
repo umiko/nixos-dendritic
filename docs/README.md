@@ -11,3 +11,4 @@ Steam launch options, in-app settings, or steps to repeat after a rebuild.
 - [Tailscale](tailscale.md): signing a machine into the tailnet, key expiry, using it alongside Mullvad
 - [VPN confinement](vpn-confinement.md): Mullvad WireGuard config in sops, checking the exit IP with ipinfo.io, confining a service
 - [oguri-cap](oguri-cap.md): deploying to it, the hand-set ZFS permissions on the NFS share, and reinstalling its system disk
+- [Workarounds](workarounds.md): pins and overrides to check after `nix flake update`, and workarounds waiting on upstream
