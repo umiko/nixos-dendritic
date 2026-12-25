@@ -124,6 +124,7 @@ in
             "/config"
             "/cache"
             "/data"
+            "/dev/dri/renderD128"
           ];
           ExecPaths = [ "/nix/store" ];
 
