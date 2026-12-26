@@ -19,7 +19,11 @@
       # Latest mainline rather than the fleet-wide stable series. The NVIDIA
       # module below is built from the same package set, so the two always
       # match.
-      kernelPackages = pkgs.linuxPackages_latest;
+      #
+      # Pinned to 7.3: legacy_580 (580.196.07) doesn't build against 7.4
+      # (drm_crtc_funcs lost .reset, 2026-12-26). Back to linuxPackages_latest
+      # once nixpkgs' legacy_580 builds there (see docs/workarounds.md).
+      kernelPackages = pkgs.linuxPackages_7_3;
     in
     {
       imports = [ ./_hardware-configuration.nix ];

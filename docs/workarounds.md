@@ -28,7 +28,8 @@ Workarounds, pins and overrides in this config that can break or become unnecess
 - **Jellium: CEF pin** (`modules/features/software/jellium/_package.nix`). When upstream moves to a new CEF release, evaluation stops with a message. Update `cefVersion`, `cefGitRevision`, `cefChromiumVersion` and the archive hash (from https://cef-builds.spotifycdn.com/index.json, linux64 "minimal").
 - **ALCOM: aws-lc added by hand** (`modules/features/games/mods/vrchat/default.nix`). nixpkgs' cargo hook forces `AWS_LC_SYS_USE_SYSTEM=1`, but the package doesn't list aws-lc.
   - *Drop when:* nixpkgs' `alcom` has aws-lc in its build inputs.
-- **tokai-teio: `legacy_580` NVIDIA driver on `linuxPackages_latest`** (`modules/hosts/tokai-teio/default.nix`). Legacy drivers fall behind new kernels. If the driver fails to build after an update, pin the kernel (for example `linuxPackages_6_x`) until nixpkgs catches up.
+- **tokai-teio: `legacy_580` NVIDIA driver, kernel pinned to `linuxPackages_7_3`** (`modules/hosts/tokai-teio/default.nix`). Legacy drivers fall behind new kernels: 580.196.07 doesn't build against 7.4 (2026-12-26). The host normally runs `linuxPackages_latest`.
+  - *Drop when:* `nix build .#nixosConfigurations.tokai-teio.config.system.build.toplevel` succeeds with `linuxPackages_latest` again; then switch back.
 - **t300rs: `hid-tmff2`** (`modules/features/hardware/t300rs`), an out-of-tree kernel module. Can fail to build with a new kernel; same fix as above.
 - **VPN-Confinement** (`modules/features/homelab/vpn-confinement`). After updating its input, run `systemctl start vpn-ipcheck` on oguri-cap and check that it shows a Mullvad IP (see [VPN confinement](vpn-confinement.md)).
 
