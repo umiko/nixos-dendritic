@@ -7,7 +7,7 @@
       # push. -t caps how long any identity stays in the agent.
       services.ssh-agent = {
         enable = true;
-        defaultMaximumIdentityLifetime = 3600; # 1 hour
+        defaultMaximumIdentityLifetime = 7200; # 2 hours
       };
 
       programs.ssh = {
