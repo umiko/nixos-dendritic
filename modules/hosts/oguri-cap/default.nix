@@ -12,6 +12,7 @@
       rtl8125
       group-nfs-access
       jellyfin
+      immich-container
       vpn-confinement
       private-services
     ];

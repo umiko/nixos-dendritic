@@ -6,7 +6,25 @@ Workarounds, pins and overrides in this config that can break or become unnecess
 
 - **Jellyfin: overrides on nixpkgs' `services.jellyfin`** (`modules/features/homelab/jellyfin/default.nix`). `mkForce` on `ProtectSystem`, `PrivateDevices` and `UMask`.
   - *Check:* `systemd-analyze security jellyfin` should still be about 1.2, plugins still load, and a transcode still uses the GPU.
-- **NoExecPaths and bind mounts** (jellyfin). `NoExecPaths = [ "/" ]` doesn't apply to `BindPaths` targets, so every bind target has to be listed separately. When adding a bind mount to a service, add it there too.
+- **NoExecPaths and separate mounts** (jellyfin, immich, the common sandbox in `modules/features/homelab/sandbox/default.nix`). `NoExecPaths = [ "/" ]` doesn't reach other mounts: ZFS datasets (`/pool/media`, `/mnt/stacks`), `BindPaths` targets, and a service's own state, cache and runtime folders (systemd mounts those separately). Each has to be listed; the common sandbox covers `/tmp` and `/var/tmp`. When a service gets a new writable path or bind mount, add it there too. Jellyfin still lacks its state folders and doesn't use the common sandbox yet.
+- **Immich: overrides on nixpkgs' `services.immich`** (`modules/features/homelab/immich/default.nix`).
+  - `PrivateDevices = mkForce true`: the module turns it off when `accelerationDevices` is set; the render node is bound in instead.
+  - `systemd.tmpfiles.settings.immich = mkForce { }`: the module chmods the media folder to 0700, which cuts off the `nfs-access` ACL (and with it access over NFS).
+  - No `MemoryDenyWriteExecute`: Node's and OpenVINO's JIT need writable executable memory.
+  - *Check:* `systemd-analyze security immich-server` (inside the container: `nixos-container run immich -- …`) should still be about 1.2, uploads and thumbnails still work, and during a Smart Search job the GPU's compute engine is busy (nvtop, or `idle_residency_ms` under `/sys/class/drm/card*/device/tile0/gt0/gtidle/`). If the tmpfiles override is dropped upstream, check `getfacl /pool/media/immich` still lists `group:nfs-access`.
+- **Immich: database restore as the postgres superuser**. Immich's own restore in the UI fails on NixOS: it runs as the `immich` database user, which can't create the `earthdistance` extension. Restore from a dump in `/pool/media/immich/backups/` instead (inside the container: `sudo nixos-container root-login immich`):
+  ```sh
+  systemctl stop immich-server
+  runuser -u postgres -- dropdb immich
+  runuser -u postgres -- createdb -O immich immich
+  gzip -dc <dump>.sql.gz \
+    | sed -E '/FROM stdin;$/,/^\\\.$/!s/OWNER TO [^;]+;/OWNER TO "immich";/' \
+    | runuser -u postgres -- psql -q --single-transaction -v ON_ERROR_STOP=on immich
+  systemctl restart postgresql-setup
+  systemctl start immich-server
+  ```
+  The `sed` hands every object to `immich` but leaves table data alone. Last used 2026-12-26 for the migration from Docker (8,052 assets; Immich rewrote the old `/data` paths itself).
+  - *Drop when:* Immich's UI restore works on NixOS (it would need to run as a superuser, or nixpkgs creates the extensions beforehand).
 - **Jellium: CEF pin** (`modules/features/software/jellium/_package.nix`). When upstream moves to a new CEF release, evaluation stops with a message. Update `cefVersion`, `cefGitRevision`, `cefChromiumVersion` and the archive hash (from https://cef-builds.spotifycdn.com/index.json, linux64 "minimal").
 - **ALCOM: aws-lc added by hand** (`modules/features/games/mods/vrchat/default.nix`). nixpkgs' cargo hook forces `AWS_LC_SYS_USE_SYSTEM=1`, but the package doesn't list aws-lc.
   - *Drop when:* nixpkgs' `alcom` has aws-lc in its build inputs.

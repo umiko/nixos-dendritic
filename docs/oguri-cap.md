@@ -57,6 +57,37 @@ with `sudo groupdel nfs-access`, re-run `switch-to-configuration switch`, and
 swap the ACL entries (`setfacl -R -x g:<old> -x d:g:<old> -m
 g:nfs-access:rwX -m d:g:nfs-access:rwX /pool/media`).
 
+### `/mnt/stacks` belongs to root
+
+Proxmox left `/mnt/stacks` owned by 103000 (root of an unprivileged LXC).
+systemd-tmpfiles refuses to create folders below a non-root folder that
+holds root-owned ones ("Detected unsafe path transition"), so the immich
+container's `/mnt/stacks/immich/var-lib` was never created and nspawn failed
+with "Failed to clone … No such file or directory" (2026-12-26). Fixed once,
+the top folder only; the service folders keep their owners:
+
+```sh
+sudo chown root:root /mnt/stacks
+```
+
+### Services with a folder of their own
+
+A service that only needs its own folder stays out of `nfs-access` and gets
+a named-user ACL on that folder, plus pass-through (`--x`) on `/pool/media`,
+which lets it reach the folder without listing the others. The
+`nfs-access` entries stay, so the share keeps full access. Immich (uid
+13003):
+
+```sh
+sudo chown -R 13003:13003 /pool/media/immich
+sudo setfacl -R -m u:13003:rwX -m d:u:13003:rwX /pool/media/immich
+sudo setfacl -m u:13003:--x /pool/media
+```
+
+The default entry keeps files that arrive over NFS readable for the service.
+Its unit also hides the rest of `/pool/media` (`TemporaryFileSystem`), and
+the container variant only binds the folder in.
+
 ## Reinstalling the system disk
 
 The pools are untouched by a reinstall: disko only partitions the disk named
