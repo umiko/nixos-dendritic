@@ -25,7 +25,10 @@ in
       key = "jellyfin";
       # The media files are only accessible through this group (ACL on
       # /pool/media).
-      imports = [ config.flake.nixosModules.group-nfs-access ];
+      imports = with config.flake.nixosModules; [
+        group-nfs-access
+        sandbox
+      ];
 
       services.jellyfin = {
         enable = true;
@@ -79,9 +82,14 @@ in
 
       systemd.services.jellyfin = {
         # Media and state live on ZFS (pool is encrypted); don't start
-        # against empty mountpoints before the datasets are mounted.
+        # against empty mountpoints before the datasets are mounted. (No unit
+        # in a container, where the host orders the container instead.)
         after = [ "zfs-mount.service" ];
-        requires = [ "zfs-mount.service" ];
+        wants = [ "zfs-mount.service" ];
+
+        # The common sandbox (modules/features/homelab/sandbox); most of it
+        # nixpkgs' module already sets. Below: what's specific to Jellyfin.
+        sandbox = true;
         serviceConfig = {
           BindPaths = [
             "${stateRoot}/config:/config"
@@ -103,7 +111,6 @@ in
             stateRoot
             "/pool/media"
           ];
-          ProtectHome = true;
           # Hides /dev except pseudo devices; the render node is bound in
           # above, and the module's DeviceAllow still limits what it may open.
           PrivateDevices = lib.mkForce true;
@@ -117,16 +124,17 @@ in
           # so a file dropped into the state dir, the media or /tmp can't be
           # run. Jellyfin and ffmpeg live in the store; plugins are .NET
           # assemblies loaded from the state dir, not executed.
-          # The bind mounts above don't inherit noexec from "/", so they are
-          # listed too.
+          # noexec on "/" doesn't reach other mounts: the ZFS datasets and the
+          # bind mounts above are listed too ("/" and /tmp come from the
+          # common sandbox).
           NoExecPaths = [
-            "/"
+            stateRoot
+            "/pool/media"
             "/config"
             "/cache"
             "/data"
             "/dev/dri/renderD128"
           ];
-          ExecPaths = [ "/nix/store" ];
 
           # Not added: SystemCallFilter = [ "~@resources" ]. .NET needs
           # sched_setaffinity from that group to start at all ("Failed to

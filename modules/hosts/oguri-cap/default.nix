@@ -11,7 +11,7 @@
       disko
       rtl8125
       group-nfs-access
-      jellyfin
+      jellyfin-container
       immich-container
       vpn-confinement
       private-services
