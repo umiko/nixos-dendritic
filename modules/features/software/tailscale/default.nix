@@ -1,6 +1,6 @@
 # Tailscale as a plain transport into the tailnet: SSH still goes through
 # openssh and its keys, not Tailscale SSH. Logging a machine in is a manual
-# step, see docs/tailscale.md.
+# step, see the Tailscale note in Obsidian (Projects/NixOS).
 {
   flake.nixosModules.tailscale = {
     key = "tailscale";

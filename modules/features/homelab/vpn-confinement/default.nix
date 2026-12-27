@@ -11,7 +11,7 @@
 #     vpnNamespace = "vpn";
 #   };
 #
-# Setup and checks are in docs/vpn-confinement.md.
+# Setup and checks are in the "VPN confinement" note in Obsidian.
 { inputs, ... }:
 {
   flake-file.inputs.vpn-confinement.url = "github:Maroka-chan/VPN-Confinement";

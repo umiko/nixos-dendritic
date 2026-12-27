@@ -37,7 +37,7 @@ in
   };
 
   # Needs Tailscale up. The Mullvad app blocks Tailscale, so disconnect it
-  # first (see docs/tailscale.md). Opening the folder without Tailscale fails
+  # first (see the Tailscale note in Obsidian). Opening the folder without Tailscale fails
   # after the mount timeout.
   flake.nixosModules.media-nfs-remote = {
     key = "media-nfs-remote";

@@ -9,7 +9,8 @@
         # a host without one gets no logo.
         default =
           let
-            image = ../../../hosts + "/${config.networking.hostName}/resources/${config.networking.hostName}.png";
+            image =
+              ../../../hosts + "/${config.networking.hostName}/resources/${config.networking.hostName}.png";
           in
           if builtins.pathExists image then image else null;
         defaultText = lib.literalMD "`modules/hosts/<hostName>/resources/<hostName>.png` if it exists, else `null`";

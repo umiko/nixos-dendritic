@@ -37,7 +37,7 @@ in
       };
 
       # Not in nfs-access: it owns /pool/media/immich and has its own ACL
-      # entries there (docs/oguri-cap.md), nothing else on the pool
+      # entries there (oguri-cap note in Obsidian), nothing else on the pool
       users.users.immich.uid = 13003;
       users.groups.immich.gid = 13003;
 

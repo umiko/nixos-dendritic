@@ -14,7 +14,8 @@
 # libraries moved there on 2026-12-26, keeping the paths under /data).
 #
 # Its only access to the pool: ACL entries for its group (13001) on
-# /pool/media/library and pass-through on /pool/media (docs/oguri-cap.md),
+# /pool/media/library and pass-through on /pool/media (oguri-cap note in
+# Obsidian),
 # not the nfs-access group.
 #
 # The uid/gid is pinned to 13001, so a restored
