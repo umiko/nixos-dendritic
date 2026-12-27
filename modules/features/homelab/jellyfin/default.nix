@@ -1,4 +1,4 @@
-# Jellyfin media server, serving the libraries under /pool/media.
+# Jellyfin media server, serving the libraries under /pool/media/library.
 #
 # Web UI on http://<host>:8096, open on the LAN as well as over Tailscale
 # (tailscale0 is trusted anyway). Plain HTTP: on the LAN, passwords and tokens
@@ -10,25 +10,26 @@
 # are stored in its XML configs and in the database: every library item is
 # keyed by a path under /data, so changing it would orphan the watch history.
 # Instead of rewriting them, the service gets the same three paths bind-
-# mounted into its own mount namespace.
+# mounted into its own mount namespace. /data is /pool/media/library (the
+# libraries moved there on 2026-12-26, keeping the paths under /data).
+#
+# Its only access to the pool: ACL entries for its group (13001) on
+# /pool/media/library and pass-through on /pool/media (docs/oguri-cap.md),
+# not the nfs-access group.
 #
 # The uid/gid is pinned to 13001, so a restored
 # copy of the state can be chowned before the user exists on a new machine.
 { config, ... }:
 let
   stateRoot = "/mnt/stacks/jellyfin";
+  library = "/pool/media/library";
 in
 {
   flake.nixosModules.jellyfin =
     { lib, pkgs, ... }:
     {
       key = "jellyfin";
-      # The media files are only accessible through this group (ACL on
-      # /pool/media).
-      imports = with config.flake.nixosModules; [
-        group-nfs-access
-        sandbox
-      ];
+      imports = [ config.flake.nixosModules.sandbox ];
 
       services.jellyfin = {
         enable = true;
@@ -55,7 +56,6 @@ in
       users.users.jellyfin = {
         uid = 13001;
         extraGroups = [
-          "nfs-access"
           "render"
           "video"
         ];
@@ -94,7 +94,7 @@ in
           BindPaths = [
             "${stateRoot}/config:/config"
             "${stateRoot}/cache:/cache"
-            "/pool/media:/data"
+            "${library}:/data"
             # The only device it needs (QSV/VA-API/OpenCL), and the only one
             # PrivateDevices below leaves it.
             "/dev/dri/renderD128"
@@ -109,7 +109,7 @@ in
           ProtectSystem = lib.mkForce "strict";
           ReadWritePaths = [
             stateRoot
-            "/pool/media"
+            library
           ];
           # Hides /dev except pseudo devices; the render node is bound in
           # above, and the module's DeviceAllow still limits what it may open.
@@ -117,7 +117,7 @@ in
           # The database holds password hashes and every device's access
           # token; nobody else on the host needs to read it. Media folders are
           # unaffected: their default ACL replaces the umask there, so new
-          # subtitles stay readable for nfs-access.
+          # subtitles stay readable for nfs-access (and you over NFS).
           UMask = lib.mkForce "0077";
 
           # Nothing outside the store may be executed (or mapped executable),
@@ -129,7 +129,7 @@ in
           # common sandbox).
           NoExecPaths = [
             stateRoot
-            "/pool/media"
+            library
             "/config"
             "/cache"
             "/data"

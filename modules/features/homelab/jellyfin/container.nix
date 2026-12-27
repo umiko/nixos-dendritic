@@ -1,6 +1,6 @@
 # Jellyfin in its own container. Import this or jellyfin, not both.
 #
-# The container shares the host's network; its state, the media and the GPU's
+# The container shares the host's network; its state, the library and the GPU's
 # render node are bound in at the same paths, so the service inside sets up
 # its /config, /cache and /data exactly as on the host. Its own /var/lib holds
 # nothing of value and stays on the system disk.
@@ -20,8 +20,8 @@ top@{ ... }:
             hostPath = "/mnt/stacks/jellyfin";
             isReadOnly = false;
           };
-          "/pool/media" = {
-            hostPath = "/pool/media";
+          "/pool/media/library" = {
+            hostPath = "/pool/media/library";
             isReadOnly = false;
           };
           "/dev/dri/renderD128" = {
