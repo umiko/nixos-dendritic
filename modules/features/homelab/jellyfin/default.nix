@@ -16,7 +16,8 @@
 # Its only access to the pool: ACL entries for its group (13001) on
 # /pool/media/library and pass-through on /pool/media (oguri-cap note in
 # Obsidian),
-# not the nfs-access group.
+# not the nfs-access group. Read-only also on /pool/media/library/imports:
+# files imported from there are hardlinks and keep the ACL they got there.
 #
 # The uid/gid is pinned to 13001, so a restored
 # copy of the state can be chowned before the user exists on a new machine.
