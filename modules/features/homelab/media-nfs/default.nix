@@ -19,6 +19,8 @@ let
     "noauto"
     "nofail"
     "_netdev"
+    # oguri-cap only serves NFSv4
+    "nfsvers=4"
   ];
 in
 {
@@ -49,8 +51,6 @@ in
       fsType = "nfs";
       options = automountOptions ++ [
         "x-systemd.mount-timeout=15s"
-        # oguri-cap only opens the NFSv4 port
-        "nfsvers=4"
       ];
     };
   };

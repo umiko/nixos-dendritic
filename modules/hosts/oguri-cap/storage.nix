@@ -77,26 +77,20 @@ in
       boot.initrd.services.lvm.enable = false;
       environment.etc."lvm/lvm.conf".text = "activation/auto_activation_volume_list = [ ]";
 
-      # Same export TrueNAS had (its maproot root = no_root_squash), minus
-      # the Proxmox host itself, which is this machine now. gold-ship sits
-      # outside the homelab subnet and is allowed by IP, not by its router DNS
-      # name: on 2026-12-21 exportfs ran before DNS worked at boot, logged
-      # "Failed to resolve gold-ship.arpa" and dropped the entry. A name
-      # could also vanish when gold-ship's lease expires while it's off.
-      #
-      # The tailnet's ranges are for clients away from home, which mount over
-      # Tailscale (see the media-nfs module). Any machine on the tailnet can
-      # mount, with the same rights as on the LAN; limit that with Tailscale
-      # ACLs if the tailnet ever holds machines that shouldn't.
+      # NFS with sec=sys trusts the uid a client claims, so only the machines
+      # that mount the share are listed, and root_squash keeps their root from
+      # bypassing the ACLs. By IP, not by router DNS name: on 2026-12-21
+      # exportfs ran before DNS worked at boot, logged "Failed to resolve
+      # gold-ship.arpa" and dropped the entry. A name could also vanish when
+      # the lease expires while the machine is off.
       services.nfs.server =
         let
-          options = "rw,sync,no_subtree_check,no_root_squash";
+          options = "rw,sync,no_subtree_check,root_squash";
           clients = [
-            private.networking.homelab.subnet
             private.networking.hosts.gold-ship
-            # Tailscale's IPv4 and IPv6 ranges
-            "100.64.0.0/10"
-            "fd7a:115c:a1e0::/48"
+            # Mounts over Tailscale (see the media-nfs module)
+            private.networking.tailnet.tokai-teio.ipv4
+            private.networking.tailnet.tokai-teio.ipv6
           ];
         in
         {
@@ -105,11 +99,22 @@ in
             /pool/media ${lib.concatMapStringsSep " " (c: "${c}(${options})") clients}
           '';
         };
+
+      # NFSv4 only: it needs nothing but port 2049. mountd still has to run,
+      # the kernel asks it who may mount, but it doesn't need to listen; with
+      # vers3 off alone it kept port 20048 open (seen in a VM, 2026-12-28).
+      services.nfs.settings.nfsd.vers3 = false;
+      services.rpcbind.enable = lib.mkForce false;
+      systemd.services.rpc-statd.enable = false;
+      systemd.services.rpc-statd-notify.enable = false;
+      systemd.services.nfs-mountd.serviceConfig.ExecStart = [
+        ""
+        "${pkgs.nfs-utils}/bin/rpc.mountd --no-tcp --no-udp"
+      ];
+
       # The export lives on an encrypted dataset; don't serve an empty
       # mountpoint before the key is loaded and the dataset mounted.
       systemd.services.nfs-server.after = [ "zfs-mount.service" ];
-      # NFSv4 only needs this one port. NFSv3 clients would also need
-      # rpcbind, mountd and statd.
       networking.firewall.allowedTCPPorts = [ 2049 ];
     };
 }
