@@ -40,6 +40,11 @@ top@{ ... }:
           imports = [ top.config.flake.nixosModules.immich ];
           # It would rewrite the host's firewall rules
           networking.firewall.enable = false;
+          # The host's resolv.conf is only copied in when the container starts,
+          # which at boot can be before the host has DNS
+          # (networking.nameservers has no effect without CAP_NET_ADMIN)
+          networking.resolvconf.enable = false;
+          environment.etc."resolv.conf".text = "nameserver ${top.config.private.networking.homelab.dns}\n";
           system.stateVersion = config.system.stateVersion;
         };
       };
