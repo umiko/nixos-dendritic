@@ -6,12 +6,16 @@
       user-umiko
       home-manager
       headless
+      disko
       tailnet-share
       private-services-symboli-rudolf
     ];
   };
   flake.nixosModules.host-module-symboli-rudolf = {
-    imports = [ ./_hardware-configuration.nix ];
+    imports = [
+      ./_hardware-configuration.nix
+      ./_disko.nix
+    ];
 
     networking.hostName = "symboli-rudolf";
 
