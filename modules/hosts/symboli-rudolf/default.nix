@@ -8,6 +8,7 @@
       headless
       disko
       tailnet-share
+      llama-cpp
       private-services-symboli-rudolf
     ];
   };
