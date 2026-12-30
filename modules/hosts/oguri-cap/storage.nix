@@ -59,6 +59,11 @@ in
         '';
       };
 
+      # Cap ZFS's read cache at 32 GiB. By default it may take nearly all RAM
+      # (seen: 51 of 62 GiB), and it doesn't always shrink fast enough when a
+      # program suddenly needs many GiB, as ComfyUI does when loading a model.
+      boot.extraModprobeConfig = "options zfs zfs_arc_max=${toString (32 * 1024 * 1024 * 1024)}";
+
       services.zfs.autoScrub.enable = true;
       services.zfs.trim.enable = true;
 

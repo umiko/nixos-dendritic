@@ -13,6 +13,7 @@
       group-nfs-access
       jellyfin-container
       immich-container
+      comfyui-container
       vpn-confinement
       private-services-oguri-cap
     ];
