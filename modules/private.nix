@@ -4,8 +4,8 @@
 #   `config.private` here.
 # - modules/: flake-parts modules written like the ones in this repo, loaded
 #   alongside them. They can define `flake.nixosModules.*` and use everything
-#   defined here, for services that shouldn't be in the public repo. oguri-cap
-#   imports them through `private-services`.
+#   defined here, for services that shouldn't be in the public repo. Hosts
+#   import them through `private-services-<host>`.
 #
 # Kept out of GitHub only: the modules still end up in the Nix store of every
 # machine that builds them. Secrets belong in sops either way.

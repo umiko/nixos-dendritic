@@ -14,7 +14,7 @@
       jellyfin-container
       immich-container
       vpn-confinement
-      private-services
+      private-services-oguri-cap
     ];
   };
 
