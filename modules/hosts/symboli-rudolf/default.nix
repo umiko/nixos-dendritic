@@ -6,12 +6,22 @@
       user-umiko
       home-manager
       headless
+      tailnet-share
+      private-services-symboli-rudolf
     ];
   };
   flake.nixosModules.host-module-symboli-rudolf = {
     imports = [ ./_hardware-configuration.nix ];
 
     networking.hostName = "symboli-rudolf";
+
+    # https://kinoplex.<tailnet>.ts.net, shared with friends: Jellyfin on oguri-cap
+    tailnetShares.kinoplex = {
+      target = "http://${config.private.networking.hosts.oguri-cap}:8096";
+      address = "192.168.16.2";
+    };
+    networking.nat.externalInterface = "eno5np1";
+
     # The NixOS release this machine was first installed on. Never bump it
     # on upgrades, see https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion
     system.stateVersion = "26.11";
