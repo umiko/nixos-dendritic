@@ -67,6 +67,34 @@ in
       services.zfs.autoScrub.enable = true;
       services.zfs.trim.enable = true;
 
+      # Snapshots, to undo mistakes and bad updates. Not a backup: they are on
+      # the same disks. A deleted file keeps its space until the last snapshot
+      # with it is gone. Snapshots made by hand are left alone.
+      services.sanoid = {
+        enable = true;
+        datasets = {
+          # App state: databases, configs
+          stacks = {
+            autosnap = true;
+            autoprune = true;
+            hourly = 24;
+            daily = 30;
+            monthly = 6;
+            yearly = 0;
+          };
+          # Films and shows, but also the Immich photos, which share the
+          # dataset. Only a week, so that deleting films frees space soon.
+          "pool/media" = {
+            autosnap = true;
+            autoprune = true;
+            hourly = 0;
+            daily = 7;
+            monthly = 0;
+            yearly = 0;
+          };
+        };
+      };
+
       # Logs failing drives to the journal. No notifications yet.
       services.smartd.enable = true;
 
