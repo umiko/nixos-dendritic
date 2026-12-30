@@ -11,6 +11,7 @@
       disko
       rtl8125
       group-nfs-access
+      nfs-server
       jellyfin-container
       immich-container
       comfyui-container

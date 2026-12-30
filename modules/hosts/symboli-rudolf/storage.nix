@@ -18,6 +18,7 @@
 
       # The models are put there by hand
       systemd.tmpfiles.settings.llama-cpp."/mnt/stacks/models".d.user = "umiko";
+      nfsExports = [ "/mnt/stacks/models" ];
 
       # Leave the RAM to the language models: the read cache may otherwise take
       # nearly all of it

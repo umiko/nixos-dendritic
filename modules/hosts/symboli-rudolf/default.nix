@@ -7,6 +7,7 @@ top@{ inputs, config, ... }: {
       home-manager
       headless
       disko
+      nfs-server
       tailnet-share
       llama-cpp
       sillytavern

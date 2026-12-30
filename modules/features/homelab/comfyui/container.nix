@@ -6,7 +6,7 @@
 top@{ ... }:
 {
   flake.nixosModules.comfyui-container =
-    { config, ... }:
+    { config, lib, ... }:
     {
       key = "comfyui-container";
 
@@ -18,6 +18,10 @@ top@{ ... }:
           "/mnt/stacks/comfyui" = {
             hostPath = "/mnt/stacks/comfyui";
             isReadOnly = false;
+          };
+          "/mnt/stacks/models/comfyui" = {
+            hostPath = "/mnt/stacks/models/comfyui";
+            isReadOnly = true;
           };
           "/dev/dri/renderD128" = {
             hostPath = "/dev/dri/renderD128";
@@ -53,6 +57,14 @@ top@{ ... }:
         wants = [ "zfs-mount.service" ];
       };
 
-      systemd.tmpfiles.settings.comfyui-container."/mnt/stacks/comfyui".d = { };
+      # The model folders belong to you, so models can be put there without sudo
+      systemd.tmpfiles.settings.comfyui-container = {
+        "/mnt/stacks/comfyui".d = { };
+        "/mnt/stacks/models".d.user = "umiko";
+        "/mnt/stacks/models/comfyui".d.user = "umiko";
+      }
+      // lib.genAttrs' config.containers.comfyui.config.services.comfyui.modelFolders (
+        folder: lib.nameValuePair "/mnt/stacks/models/comfyui/${folder}" { d.user = "umiko"; }
+      );
     };
 }

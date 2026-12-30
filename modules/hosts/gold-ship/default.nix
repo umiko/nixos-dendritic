@@ -12,6 +12,7 @@
       mullvad-homelab-fix
       tailscale
       media-nfs
+      models-nfs
       vr
       intel-i226
       mods-vrchat
