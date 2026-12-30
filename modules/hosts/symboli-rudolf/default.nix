@@ -9,6 +9,7 @@
       disko
       tailnet-share
       llama-cpp
+      sillytavern
       private-services-symboli-rudolf
     ];
   };
