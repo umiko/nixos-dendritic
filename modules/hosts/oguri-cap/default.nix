@@ -10,6 +10,7 @@
       sops
       disko
       rtl8125
+      intel-arc-fan
       group-nfs-access
       nfs-server
       jellyfin-container
