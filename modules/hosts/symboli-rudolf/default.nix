@@ -41,12 +41,21 @@ top@{ inputs, config, ... }: {
         main_api = "textgenerationwebui";
         # All that Kunoichi can take
         max_context = 8192;
+        # Short replies, to leave room for one's own; about a paragraph
+        amount_gen = 170;
         textgenerationwebui_settings = {
           type = "llamacpp";
           server_urls.llamacpp = "http://${top.config.private.networking.hosts.oguri-cap}:8080";
           llamacpp_model = "kunoichi-dpo-v2-7b";
+          # Less random than the defaults (1.0, 0.01, 0.95), so that characters
+          # contradict themselves less. Top P is off, Min P does the filtering.
+          temp = 0.7;
+          min_p = 0.05;
+          top_p = 1;
         };
         power_user.auto_connect = true;
+        # Drops the sentence that the limit above cuts off
+        power_user.trim_sentences = true;
         extension_settings.sd = {
           source = "comfy";
           comfy_type = "standard";
