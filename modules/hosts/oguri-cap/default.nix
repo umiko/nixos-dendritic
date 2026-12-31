@@ -16,6 +16,7 @@
       jellyfin-container
       immich-container
       comfyui-container
+      llama-cpp-container
       vpn-confinement
       private-services-oguri-cap
     ];
@@ -38,6 +39,12 @@
     # Mullvad WireGuard config for the vpn-confinement namespace, named after
     # the device name Mullvad gave its key
     sops.secrets.vpn-wireguard.key = "mullvad-config-merry-bat";
+
+    # Small enough to stay in VRAM next to ComfyUI's models
+    containers.llama-cpp.config = {
+      imports = [ config.flake.nixosModules.llama-cpp-kunoichi ];
+      services.llama-cpp.models.kunoichi-dpo-v2-7b.load-on-startup = true;
+    };
 
     # APST off for every NVMe drive. A WD SN850X dropped off the bus and took
     # the kernel down with it on 2026-11-01 (then still under Proxmox); with

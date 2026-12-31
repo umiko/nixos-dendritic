@@ -10,6 +10,8 @@ top@{ inputs, config, ... }: {
       nfs-server
       tailnet-share
       llama-cpp
+      llama-cpp-qwen
+      llama-cpp-kunoichi
       sillytavern
       private-services-symboli-rudolf
     ];
@@ -29,16 +31,20 @@ top@{ inputs, config, ... }: {
     };
     networking.nat.externalInterface = "eno5np1";
 
-    # SillyTavern: llama-cpp for text, ComfyUI on oguri-cap for images
+    services.llama-cpp.models."qwen3.6-35b-a3b-uncensored".load-on-startup = true;
+
+    # SillyTavern: llama-cpp for text and ComfyUI for images, both on oguri-cap
     services.sillytavern = {
-      # The prompt format of Qwen models
-      template = "ChatML";
+      # The prompt format of Kunoichi
+      template = "Alpaca";
       userSettings = {
         main_api = "textgenerationwebui";
+        # All that Kunoichi can take
+        max_context = 8192;
         textgenerationwebui_settings = {
           type = "llamacpp";
-          server_urls.llamacpp = "http://127.0.0.1:${toString config.services.llama-cpp.settings.port}";
-          llamacpp_model = "qwen3.6-35b-a3b-uncensored";
+          server_urls.llamacpp = "http://${top.config.private.networking.hosts.oguri-cap}:8080";
+          llamacpp_model = "kunoichi-dpo-v2-7b";
         };
         power_user.auto_connect = true;
         extension_settings.sd = {
