@@ -58,6 +58,65 @@
       services.zfs.autoScrub.enable = true;
       services.zfs.trim.enable = true;
 
+      # Wake all of pool's drives as soon as one of them gets a request. They
+      # spin down when idle (nothing in this config does that, so presumably
+      # the drives' own timer). ZFS finds data step by step, and each step may
+      # be on another sleeping drive, so they would spin up one after the
+      # other.
+      # Reading the counters in /sys doesn't touch the drives, so this never
+      # keeps them awake. The drive list is read once, at start: restart this
+      # after replacing a drive.
+      systemd.services.wake-pool-drives = {
+        description = "Spin up all drives of ZFS pool \"pool\" together";
+        after = [ "zfs-import-pool.service" ];
+        requires = [ "zfs-import-pool.service" ];
+        wantedBy = [ "multi-user.target" ];
+        path = [ config.boot.zfs.package ];
+        serviceConfig.Restart = "on-failure";
+        script = ''
+          mapfile -t drives < <(zpool status -LP pool | grep -oE '/dev/sd[a-z]+' | sort -u)
+          if [ "''${#drives[@]}" -eq 0 ]; then
+            echo "found no drives in pool" >&2
+            exit 1
+          fi
+
+          # Includes requests still waiting for a drive to spin up
+          counters() {
+            local drive line
+            now=
+            for drive in "''${drives[@]}"; do
+              read -r line < "/sys/block/''${drive#/dev/}/stat"
+              now+="$line|"
+            done
+          }
+
+          counters
+          before=$now
+          last_active=$SECONDS
+          while sleep 1; do
+            counters
+            if [ "$now" = "$before" ]; then
+              continue
+            fi
+            before=$now
+            # After a minute without requests they may be asleep. If they
+            # aren't, one tiny read each costs next to nothing.
+            if [ $((SECONDS - last_active)) -gt 60 ]; then
+              start=$SECONDS
+              for drive in "''${drives[@]}"; do
+                # Random place and direct, so that no cache can answer
+                dd if="$drive" of=/dev/null bs=4096 count=1 skip="$SRANDOM" iflag=direct status=none &
+              done
+              wait
+              if [ $((SECONDS - start)) -gt 2 ]; then
+                echo "drives were asleep, all awake after $((SECONDS - start)) s"
+              fi
+            fi
+            last_active=$SECONDS
+          done
+        '';
+      };
+
       # Snapshots, to undo mistakes and bad updates. Not a backup: they are on
       # the same disks. A deleted file keeps its space until the last snapshot
       # with it is gone. Snapshots made by hand are left alone.
