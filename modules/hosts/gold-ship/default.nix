@@ -16,6 +16,7 @@
       vr
       intel-i226
       mods-vrchat
+      poe2
     ];
   };
   flake.nixosModules.host-module-gold-ship = { lib, pkgs, ... }: {
