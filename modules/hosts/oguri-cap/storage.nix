@@ -66,12 +66,21 @@
       # Reading the counters in /sys doesn't touch the drives, so this never
       # keeps them awake. The drive list is read once, at start: restart this
       # after replacing a drive.
+      #
+      # Each wake-up also logs what ZFS read and wrote around that time:
+      #   journalctl -u wake-pool-drives
+      # To find the file behind an object number (it is the inode number):
+      #   find /pool/media -xdev -inum <object>
+      # If nothing is listed, the request probably bypassed ZFS (e.g. smartd).
       systemd.services.wake-pool-drives = {
         description = "Spin up all drives of ZFS pool \"pool\" together";
         after = [ "zfs-import-pool.service" ];
         requires = [ "zfs-import-pool.service" ];
         wantedBy = [ "multi-user.target" ];
-        path = [ config.boot.zfs.package ];
+        path = [
+          config.boot.zfs.package
+          pkgs.gawk
+        ];
         serviceConfig.Restart = "on-failure";
         script = ''
           mapfile -t drives < <(zpool status -LP pool | grep -oE '/dev/sd[a-z]+' | sort -u)
@@ -79,6 +88,67 @@
             echo "found no drives in pool" >&2
             exit 1
           fi
+
+          # Have ZFS remember the last reads that its cache couldn't answer
+          echo 10000 > /sys/module/zfs/parameters/zfs_read_history
+
+          # Log what ZFS did since $1 (seconds of uptime)
+          log_cause() {
+            local reads txgs
+            # Copied before `zfs list` adds reads of its own
+            reads=$(< /proc/spl/kstat/zfs/pool/reads)
+            txgs=$(< /proc/spl/kstat/zfs/pool/txgs)
+
+            gawk -v since="$1" -v boot="$(($(date +%s) - $(cut -d. -f1 /proc/uptime)))" '
+              function at(s) { return strftime("%T", boot + s) }
+              FILENAME == ARGV[1] { dataset[$1] = $2; next }
+              $1 !~ /^[0-9]+$/ { next }
+
+              # UID start objset object level blkid aflags [origin] pid process
+              # origin is empty, and process can contain spaces
+              FILENAME == ARGV[2] {
+                if ($2 / 1e9 < since) next
+                process = $0
+                sub(/^ *([^ ]+ +){8}/, "", process)
+                sub(/ +$/, "", process)
+                id = strtonum($3)
+                key = process " " id " " $4
+                if (!(key in count)) {
+                  order[++n] = key
+                  first[key] = $2 / 1e9
+                  name[key] = process
+                  pid[key] = $8
+                  object[key] = $4
+                  from[key] = (id in dataset) ? dataset[id] : "objset " id
+                }
+                count[key]++
+                next
+              }
+
+              # txg birth state ndirty nread nwritten reads writes otime qtime wtime stime
+              $3 == "C" && $6 > 0 {
+                start = ($2 + $9 + $10 + $11) / 1e9
+                if (start + $12 / 1e9 >= since)
+                  printf "  %s wrote %d KiB\n", at(start), $6 / 1024
+              }
+
+              END {
+                for (i = 1; i <= n && i <= 30; i++) {
+                  key = order[i]
+                  # Which service or container it is, if it still runs
+                  unit = ""
+                  file = "/proc/" pid[key] "/cgroup"
+                  while ((getline line < file) > 0)
+                    if (sub(/^0::/, "", line)) unit = line
+                  close(file)
+                  printf "  %s %s (pid %s %s) read %s object %s, %d times\n", \
+                    at(first[key]), name[key], pid[key], unit, from[key], object[key], count[key]
+                }
+                if (n > 30) printf "  and %d more objects\n", n - 30
+              }
+            ' <(zfs list -H -o objsetid,name -t filesystem,volume -r pool) \
+              <(echo "$reads") <(echo "$txgs")
+          }
 
           # Includes requests still waiting for a drive to spin up
           counters() {
@@ -103,13 +173,18 @@
             # aren't, one tiny read each costs next to nothing.
             if [ $((SECONDS - last_active)) -gt 60 ]; then
               start=$SECONDS
+              # The request came up to a second before it was noticed
+              since=$(($(cut -d. -f1 /proc/uptime) - 3))
               for drive in "''${drives[@]}"; do
                 # Random place and direct, so that no cache can answer
                 dd if="$drive" of=/dev/null bs=4096 count=1 skip="$SRANDOM" iflag=direct status=none &
               done
               wait
               if [ $((SECONDS - start)) -gt 2 ]; then
-                echo "drives were asleep, all awake after $((SECONDS - start)) s"
+                echo "drives were asleep, all awake after $((SECONDS - start)) s. Around then:"
+                # Reads and writes are only listed once they are done
+                sleep 5
+                log_cause "$since" || echo "could not read ZFS's history" >&2
               fi
             fi
             last_active=$SECONDS
